@@ -1,7 +1,9 @@
 
 from pathlib import Path
+from PIL import Image
 import sys
 import numpy as np
+
 
 # Aggiunta della directory principale al percorso Python
 PROJECT_DIR = Path(__file__).resolve().parent.parent
@@ -304,7 +306,7 @@ def main():
                 OUTPUT_DIR / f"{image_path.stem}_prepared.png"
             )
 
-            from PIL import Image
+            
             Image.fromarray(prepared).save(prepared_path)
 
             # Salvataggio byte di recovery
