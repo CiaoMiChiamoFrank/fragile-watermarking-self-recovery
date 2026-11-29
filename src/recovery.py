@@ -1,5 +1,8 @@
 import numpy as np
 
+from .dct import dct_2x2, dct_blocks
+from .quantization import quantize_block, quantize_blocks
+
 
 # La funzione round_half_away_from_zero() arrotonda un numero in virgola mobile al numero intero più vicino,
 # con la regola di arrotondare a metà strada lontano da zero. 
@@ -48,9 +51,6 @@ def decode_recovery(rec: int) -> tuple[int, int]:
 
 # ------------ Funzione che genera il recovery per un singolo blocco dell'immagine. -----------------------------------------------------------
 def generate_recovery_for_block(block: np.ndarray) -> int:
-    from .quantization import quantize_block
-    from .dct import dct_2x2
-
     quantized = quantize_block(block)
     d11, d12 = dct_2x2(quantized)
     return encode_recovery(d11, d12)
@@ -58,9 +58,6 @@ def generate_recovery_for_block(block: np.ndarray) -> int:
 
 #------------- Funzione che usa tutto il processo di quantizzazione e DCT per generare il recovery per tutti i blocchi dell'immagine. -----------
 def generate_recovery_for_blocks(blocks: np.ndarray) -> np.ndarray:
-    from .quantization import quantize_blocks
-    from .dct import dct_blocks
-
     quantized = quantize_blocks(blocks)
     d11, d12 = dct_blocks(quantized)
     encoded = np.empty(len(blocks), dtype=np.uint8)
