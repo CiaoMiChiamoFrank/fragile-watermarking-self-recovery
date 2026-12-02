@@ -5,3 +5,4 @@ BLOCK_COUNT = (IMAGE_HEIGHT // BLOCK_SIZE) * (IMAGE_WIDTH // BLOCK_SIZE)
 NONCE_SIZE_BYTES = 16
 KEY_MIN_BYTES = 16
 KEY_RECOMMENDED_BYTES = 32
+BLOCK_INDEX_BYTES = 2 # è il numero di byte con cui si codifica l'indice del blocco b dentro l'HMAC
