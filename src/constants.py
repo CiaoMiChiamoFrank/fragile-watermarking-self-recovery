@@ -6,3 +6,4 @@ NONCE_SIZE_BYTES = 16
 KEY_MIN_BYTES = 16
 KEY_RECOMMENDED_BYTES = 32
 BLOCK_INDEX_BYTES = 2 # è il numero di byte con cui si codifica l'indice del blocco b dentro l'HMAC
+TAG_BITS = 4 # numero di bit del tag di autenticazione T_b (trunc4 dell'HMAC)
