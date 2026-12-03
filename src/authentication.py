@@ -162,11 +162,11 @@ def verify_tags(
     if np.any(tags >> TAG_BITS):
         raise ValueError(f"I tag devono essere valori di {TAG_BITS} bit.")
 
-    expected = generate_tags(blocks, encrypted, k_mac, nonce)
+    expected = generate_tags(blocks, encrypted, k_mac, nonce) #Ricalcola i tag attesi
 
-    match = np.empty(BLOCK_COUNT, dtype=bool)
+    match = np.empty(BLOCK_COUNT, dtype=bool) #Confronta uno per uno
     for index in range(BLOCK_COUNT):
-        match[index] = hmac.compare_digest(
+        match[index] = hmac.compare_digest(     #confrontano il tag ricevuto con il tag atteso per il blocco index
             bytes([int(tags[index])]), bytes([int(expected[index])])
         )
     return match
