@@ -15,7 +15,8 @@ from src.constants import BLOCK_COUNT
 from src.keys import generate_key_pair, derive_subkeys
 from src.nonce import generate_nonce
 from src.preprocessing import load_grayscale_image, clear_three_lsb
-from src.blocks import split_into_blocks, join_blocks, permute_block_indices
+from src.blocks import split_into_blocks, join_blocks
+from src.mapping import permute_block_indices
 from src.recovery import generate_recovery_for_blocks
 from src.encryption import (
     generate_keystream_byte,
@@ -30,9 +31,6 @@ from src.encryption import (
 # Immagine reale utilizzata per i test
 SOURCE_IMAGE = ROOT_DIR / "data" / "original" / "lenaGray512.jpeg"
 
-# Seme usato solo per rendere riproducibile la permutazione di test
-PERMUTATION_SEED = 12345
-
 
 # Prepara recovery, permutazione e chiavi per i test sull'immagine reale
 def prepare_test_data():
@@ -41,13 +39,12 @@ def prepare_test_data():
     blocks = split_into_blocks(image)
     recovery = generate_recovery_for_blocks(blocks)
 
-    permutation = permute_block_indices(
-        BLOCK_COUNT, np.random.default_rng(PERMUTATION_SEED)
-    )
-
-    _, k_a = generate_key_pair()
+    k_m, k_a = generate_key_pair()
     k_enc, _ = derive_subkeys(k_a)
     nonce = generate_nonce()
+
+    # Permutazione di Sattolo pilotata da K_M e N (Fase 4)
+    permutation = permute_block_indices(BLOCK_COUNT, k_m, nonce)
 
     return blocks, recovery, permutation, k_enc, nonce
 

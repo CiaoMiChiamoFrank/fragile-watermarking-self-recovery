@@ -15,7 +15,8 @@ from src.constants import BLOCK_COUNT, TAG_BITS
 from src.keys import generate_key_pair, derive_subkeys
 from src.nonce import generate_nonce
 from src.preprocessing import load_grayscale_image, clear_three_lsb
-from src.blocks import split_into_blocks, join_blocks, permute_block_indices
+from src.blocks import split_into_blocks, join_blocks
+from src.mapping import permute_block_indices
 from src.recovery import generate_recovery_for_blocks
 from src.encryption import encrypt_recovery
 from src.authentication import (
@@ -31,8 +32,7 @@ from src.authentication import (
 # Immagine reale utilizzata per i test
 SOURCE_IMAGE = ROOT_DIR / "data" / "original" / "lenaGray512.jpeg"
 
-# Seme usato solo per rendere riproducibili la permutazione e le modifiche casuali di test
-PERMUTATION_SEED = 12345
+# Seme usato solo per rendere riproducibili le modifiche casuali di test
 MODIFICATION_SEED = 2024
 
 # Frazione attesa di tag diversi dopo una modifica (15/16) e di coincidenze casuali (1/16).
@@ -48,13 +48,12 @@ def prepare_test_data():
     blocks = split_into_blocks(image)
     recovery = generate_recovery_for_blocks(blocks)
 
-    permutation = permute_block_indices(
-        BLOCK_COUNT, np.random.default_rng(PERMUTATION_SEED)
-    )
-
-    _, k_a = generate_key_pair() # Assegnare gli elementi di una tupla a più variabili in una volta sola: _ è un normale nome di variabile. Per convenzione significa "questo valore non mi serve"
+    k_m, k_a = generate_key_pair()
     k_enc, k_mac = derive_subkeys(k_a)
     nonce = generate_nonce()
+
+    # Permutazione di Sattolo pilotata da K_M e N (Fase 4)
+    permutation = permute_block_indices(BLOCK_COUNT, k_m, nonce)
 
     encrypted = encrypt_recovery(recovery, permutation, k_enc, nonce)
 
